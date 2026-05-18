@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momentum — Global Philanthropic</title>
+
+  <!-- Plus Jakarta Sans: closest open-source match to Gilroy's geometric warmth -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================================
+       GP BRAND DESIGN TOKENS
+       Primary Blue  #1C1C33
+       Primary Red   #EB5457
+       Off White     #F2F0F5
+       White         #FFFFFF
+       =========================================== */
+    :root {
+      --navy:        #1C1C33;
+      --navy-deep:   #141428;
+      --navy-mid:    #24243E;
+      --navy-light:  #2E2E4E;
+      --red:         #EB5457;
+      --red-muted:   rgba(235, 84, 87, 0.12);
+      --offwhite:    #F2F0F5;
+      --offwhite-2:  #E8E6EE;
+      --white:       #FFFFFF;
+      --ink:         #1C1C33;
+      --ink-mid:     #4A4A6A;
+      --ink-light:   #8888A8;
+      --rule:        rgba(28, 28, 51, 0.1);
+
+      /* Typography */
+      --font: 'Plus Jakarta Sans', sans-serif;
+      --title-size:    clamp(2.4rem, 6vw, 5.5rem);
+      --h2-size:       clamp(1.6rem, 3.5vw, 2.8rem);
+      --h3-size:       clamp(1.1rem, 2vw, 1.5rem);
+      --body-size:     clamp(0.8rem, 1.3vw, 1.05rem);
+      --small-size:    clamp(0.65rem, 0.9vw, 0.8rem);
+      --label-size:    clamp(0.6rem, 0.75vw, 0.72rem);
+
+      /* Spacing */
+      --slide-padding: clamp(2rem, 5vw, 5rem);
+      --content-gap:   clamp(0.75rem, 1.5vw, 1.5rem);
+      --element-gap:   clamp(0.4rem, 0.8vw, 0.8rem);
+
+      /* Easing */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ===========================================
+       RESET
+       =========================================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      background: var(--navy);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===========================================
+       VIEWPORT BASE (mandatory — included verbatim from viewport-base.css)
+       =========================================== */
+    html, body { height: 100%; overflow-x: hidden; }
+    html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-padding);
+    }
+
+    @media (max-height: 700px) {
+      :root {
+        --slide-padding: clamp(0.75rem, 3vw, 2rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+        --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+        --h2-size: clamp(1rem, 3vw, 1.75rem);
+      }
+    }
+    @media (max-height: 600px) {
+      :root {
+        --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+        --title-size: clamp(1.1rem, 4vw, 2rem);
+        --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+      }
+      .nav-dots, .keyboard-hint, .decorative { display: none; }
+    }
+    @media (max-height: 500px) {
+      :root {
+        --slide-padding: clamp(0.4rem, 2vw, 1rem);
+        --title-size: clamp(1rem, 3.5vw, 1.5rem);
+        --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+        --body-size: clamp(0.65rem, 1vw, 0.85rem);
+      }
+    }
+    @media (max-width: 600px) {
+      :root { --title-size: clamp(1.25rem, 7vw, 2.5rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ===========================================
+       REVEAL ANIMATIONS (Calm/Focused — slow, gentle fades)
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition:
+        opacity 0.85s var(--ease-out),
+        transform 0.85s var(--ease-out);
+    }
+    .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+    }
+    .slide.visible .reveal-left { opacity: 1; transform: translateX(0); }
+
+    .reveal-fade {
+      opacity: 0;
+      transition: opacity 1s var(--ease-out);
+    }
+    .slide.visible .reveal-fade { opacity: 1; }
+
+    /* Stagger delays */
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.2s; }
+    .d3 { transition-delay: 0.34s; }
+    .d4 { transition-delay: 0.48s; }
+    .d5 { transition-delay: 0.62s; }
+    .d6 { transition-delay: 0.76s; }
+    .d7 { transition-delay: 0.9s; }
+
+    /* ===========================================
+       PROGRESS BAR
+       =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 0%;
+      height: 3px;
+      background: var(--red);
+      z-index: 1000;
+      transition: width 0.3s ease;
+    }
+
+    /* ===========================================
+       NAV DOTS
+       =========================================== */
+    .nav-dots {
+      position: fixed;
+      right: clamp(0.75rem, 2vw, 1.5rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 999;
+    }
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+    }
+    .nav-dot.active {
+      background: var(--red);
+      transform: scale(1.5);
+    }
+    /* Dark dots on light slides */
+    .light-slide ~ * .nav-dot,
+    .nav-dots.on-light .nav-dot { background: rgba(28,28,51,0.25); }
+    .nav-dots.on-light .nav-dot.active { background: var(--red); }
+
+    /* Slide counter */
+    .slide-counter {
+      position: fixed;
+      bottom: clamp(0.75rem, 2vw, 1.5rem);
+      left: clamp(1.5rem, 4vw, 4rem);
+      font-family: var(--font);
+      font-size: var(--small-size);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      z-index: 999;
+      color: rgba(255,255,255,0.35);
+      transition: color 0.4s;
+    }
+    .slide-counter.on-light { color: var(--ink-light); }
+
+    /* ===========================================
+       SHARED ELEMENTS
+       =========================================== */
+    .label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .red-bar {
+      width: clamp(28px, 4vw, 44px);
+      height: 3px;
+      background: var(--red);
+      border-radius: 2px;
+      margin-bottom: var(--element-gap);
+    }
+
+    /* ===========================================
+       SLIDE 1 — TITLE
+       Dark navy, full-bleed
+       =========================================== */
+    .s-title {
+      background: var(--navy-deep);
+      overflow: hidden;
+    }
+
+    /* Subtle geometric accent — large faded circle */
+    .s-title::before {
+      content: '';
+      position: absolute;
+      width: clamp(280px, 55vw, 700px);
+      height: clamp(280px, 55vw, 700px);
+      border-radius: 50%;
+      border: 1px solid rgba(235, 84, 87, 0.08);
+      top: -20%;
+      right: -10%;
+      pointer-events: none;
+    }
+    .s-title::after {
+      content: '';
+      position: absolute;
+      width: clamp(160px, 30vw, 400px);
+      height: clamp(160px, 30vw, 400px);
+      border-radius: 50%;
+      border: 1px solid rgba(242, 240, 245, 0.05);
+      bottom: -5%;
+      right: 8%;
+      pointer-events: none;
+    }
+
+    .title-inner {
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      max-width: 800px;
+    }
+
+    .title-gp-mark {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(242, 240, 245, 0.45);
+      margin-bottom: clamp(1.5rem, 4vh, 3.5rem);
+    }
+
+    .title-platform {
+      font-size: var(--title-size);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(0.6rem, 1.5vh, 1.2rem);
+    }
+
+    .title-platform span {
+      color: var(--red);
+    }
+
+    .title-tagline {
+      font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+      font-weight: 400;
+      color: rgba(242, 240, 245, 0.65);
+      line-height: 1.55;
+      max-width: 520px;
+      margin-top: clamp(0.8rem, 2vh, 1.5rem);
+    }
+
+    /* ===========================================
+       SLIDE 2, 3, 4, 6, 7, 8 — LIGHT (off-white)
+       =========================================== */
+    .s-light {
+      background: var(--offwhite);
+    }
+
+    .light-inner {
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .slide-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: clamp(0.6rem, 1.5vh, 1.2rem);
+    }
+
+    .slide-heading {
+      font-size: var(--h2-size);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-body {
+      font-size: var(--body-size);
+      color: var(--ink-mid);
+      line-height: 1.7;
+      max-width: 620px;
+    }
+
+    /* ===========================================
+       SLIDE 2 — THE PROBLEM
+       Two column: text left, callout card right
+       =========================================== */
+    .s2-grid {
+      display: grid;
+      grid-template-columns: 1fr clamp(220px, 28%, 340px);
+      gap: clamp(2rem, 4vw, 5rem);
+      align-items: center;
+      width: 100%;
+      margin-top: clamp(1.2rem, 2.5vh, 2.2rem);
+    }
+
+    .s2-callout {
+      background: var(--navy);
+      border-radius: 4px;
+      padding: clamp(1.4rem, 3vw, 2.2rem);
+      position: relative;
+    }
+    .s2-callout::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--red);
+      border-radius: 4px 4px 0 0;
+    }
+
+    .s2-callout-text {
+      font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.5;
+      margin-bottom: clamp(0.8rem, 1.5vh, 1.2rem);
+    }
+
+    .s2-callout-sub {
+      font-size: clamp(0.7rem, 1vw, 0.85rem);
+      color: rgba(242, 240, 245, 0.5);
+      line-height: 1.55;
+    }
+
+    /* ===========================================
+       SLIDE 3 — THREE REASONS
+       Numbered rows
+       =========================================== */
+    .s3-items {
+      margin-top: clamp(1.2rem, 2.5vh, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.8rem, 1.8vh, 1.6rem);
+    }
+
+    .s3-item {
+      display: grid;
+      grid-template-columns: clamp(36px, 4vw, 52px) 1fr;
+      gap: clamp(0.8rem, 1.5vw, 1.4rem);
+      align-items: start;
+      padding-bottom: clamp(0.8rem, 1.8vh, 1.6rem);
+      border-bottom: 1px solid var(--rule);
+    }
+    .s3-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .s3-num {
+      font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+      font-weight: 800;
+      color: var(--red);
+      line-height: 1.2;
+    }
+
+    .s3-head {
+      font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.3em;
+    }
+
+    .s3-body {
+      font-size: var(--body-size);
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+
+    /* ===========================================
+       SLIDE 4 — THE GAP
+       Text + comparison bar
+       =========================================== */
+    .s4-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+      align-items: center;
+      margin-top: clamp(1.2rem, 2.5vh, 2.2rem);
+      width: 100%;
+    }
+
+    .s4-comparison {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1vh, 1rem);
+    }
+
+    .s4-row {
+      background: var(--white);
+      border-radius: 4px;
+      padding: clamp(0.9rem, 1.5vw, 1.4rem) clamp(1rem, 1.8vw, 1.6rem);
+      border-left: 3px solid transparent;
+    }
+    .s4-row.highlight {
+      border-left-color: var(--red);
+      background: var(--navy);
+    }
+
+    .s4-row-label {
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.3em;
+    }
+    .s4-row.highlight .s4-row-label { color: rgba(235, 84, 87, 0.7); }
+
+    .s4-row-text {
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--navy);
+      line-height: 1.5;
+    }
+    .s4-row.highlight .s4-row-text { color: var(--white); font-weight: 600; }
+
+    /* ===========================================
+       SLIDE 5 — SOLUTION
+       Dark navy with three pillars
+       =========================================== */
+    .s-dark {
+      background: var(--navy);
+    }
+
+    .dark-inner {
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .dark-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(235, 84, 87, 0.8);
+      margin-bottom: clamp(0.6rem, 1.5vh, 1.2rem);
+    }
+
+    .dark-heading {
+      font-size: var(--h2-size);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      max-width: 640px;
+    }
+
+    .dark-body {
+      font-size: var(--body-size);
+      color: rgba(242, 240, 245, 0.6);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-top: clamp(0.6rem, 1.2vh, 1rem);
+    }
+
+    .s5-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(0.8rem, 1.5vw, 1.4rem);
+      margin-top: clamp(1.4rem, 3vh, 2.5rem);
+    }
+
+    .s5-pillar {
+      background: var(--navy-mid);
+      border-radius: 4px;
+      padding: clamp(1.2rem, 2vw, 1.8rem);
+      border-top: 2px solid transparent;
+      transition: border-top-color 0.3s;
+    }
+    .s5-pillar:hover { border-top-color: var(--red); }
+
+    .s5-pillar-word {
+      font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: clamp(0.4rem, 0.8vh, 0.7rem);
+    }
+
+    .s5-pillar-desc {
+      font-size: var(--body-size);
+      color: rgba(242, 240, 245, 0.5);
+      line-height: 1.6;
+    }
+
+    /* ===========================================
+       SLIDE 6 — HOW IT WORKS
+       5-step timeline
+       =========================================== */
+    .s6-steps {
+      display: flex;
+      gap: 0;
+      margin-top: clamp(1.2rem, 2.5vh, 2rem);
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .s6-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Connector line between steps */
+    .s6-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: clamp(14px, 2.2vh, 20px);
+      right: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--rule);
+      z-index: 0;
+    }
+
+    .s6-num-wrap {
+      display: flex;
+      align-items: center;
+      margin-bottom: clamp(0.6rem, 1.2vh, 1rem);
+      position: relative;
+      z-index: 1;
+    }
+
+    .s6-num {
+      width: clamp(28px, 3.5vw, 40px);
+      height: clamp(28px, 3.5vw, 40px);
+      border-radius: 50%;
+      background: var(--red);
+      color: var(--white);
+      font-size: clamp(0.7rem, 1vw, 0.85rem);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .s6-line {
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+      margin-left: clamp(0.4rem, 0.8vw, 0.8rem);
+    }
+    .s6-step:last-child .s6-line { display: none; }
+
+    .s6-head {
+      font-size: clamp(0.78rem, 1.1vw, 0.92rem);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.35em;
+      padding-right: clamp(0.5rem, 1vw, 1rem);
+    }
+
+    .s6-desc {
+      font-size: clamp(0.68rem, 0.9vw, 0.78rem);
+      color: var(--ink-mid);
+      line-height: 1.6;
+      padding-right: clamp(0.5rem, 1vw, 1rem);
+    }
+
+    /* ===========================================
+       SLIDE 7 — PLATFORM FEATURES
+       2×3 card grid
+       =========================================== */
+    .s7-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: clamp(0.6rem, 1vw, 1rem);
+      margin-top: clamp(1rem, 2vh, 1.8rem);
+      flex: 1;
+      max-height: calc(100vh - 14rem);
+    }
+
+    .s7-card {
+      background: var(--white);
+      border-radius: 4px;
+      padding: clamp(1rem, 1.5vw, 1.4rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      border: 1px solid var(--offwhite-2);
+    }
+
+    .s7-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      margin-bottom: 0.2em;
+      flex-shrink: 0;
+    }
+
+    .s7-card-head {
+      font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .s7-card-body {
+      font-size: clamp(0.68rem, 0.9vw, 0.78rem);
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+
+    /* ===========================================
+       SLIDE 8 — WHO IT'S FOR
+       4 persona cards
+       =========================================== */
+    .s8-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(0.6rem, 1vw, 1rem);
+      margin-top: clamp(1rem, 2vh, 1.8rem);
+      flex: 1;
+      max-height: calc(100vh - 12rem);
+    }
+
+    .s8-card {
+      background: var(--navy);
+      border-radius: 4px;
+      padding: clamp(1.2rem, 1.8vw, 1.8rem);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .s8-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .s8-role {
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 0.25em;
+    }
+
+    .s8-tagline {
+      font-size: clamp(0.7rem, 0.9vw, 0.8rem);
+      font-weight: 500;
+      color: var(--red);
+      margin-bottom: clamp(0.7rem, 1.2vh, 1rem);
+    }
+
+    .s8-desc {
+      font-size: clamp(0.68rem, 0.9vw, 0.78rem);
+      color: rgba(242, 240, 245, 0.55);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .s8-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: clamp(0.7rem, 1.2vh, 1rem) 0;
+    }
+
+    .s8-how-label {
+      font-size: clamp(0.55rem, 0.75vw, 0.68rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(242, 240, 245, 0.28);
+      margin-bottom: 0.3em;
+    }
+
+    .s8-how {
+      font-size: clamp(0.7rem, 0.95vw, 0.82rem);
+      font-weight: 600;
+      color: rgba(242, 240, 245, 0.7);
+      line-height: 1.5;
+    }
+
+    /* ===========================================
+       SLIDE 9 — CLOSING
+       Dark navy, large statement
+       =========================================== */
+    .s9-inner {
+      padding: var(--slide-padding);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      position: relative;
+    }
+
+    .s9-big {
+      font-size: clamp(2.8rem, 7vw, 7rem);
+      font-weight: 800;
+      color: rgba(255,255,255,0.04);
+      position: absolute;
+      right: var(--slide-padding);
+      top: 50%;
+      transform: translateY(-50%);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .s9-statement {
+      font-size: clamp(1.6rem, 3.5vw, 3rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 580px;
+    }
+    .s9-statement em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .s9-sub {
+      font-size: var(--body-size);
+      color: rgba(242, 240, 245, 0.45);
+      line-height: 1.6;
+      max-width: 460px;
+      margin-top: clamp(1rem, 2.5vh, 2rem);
+    }
+
+    .s9-gp {
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(242, 240, 245, 0.2);
+      margin-top: clamp(2rem, 5vh, 4rem);
+    }
+
+    /* ===========================================
+       SLIDE A — INSIDE A PROSPECT PROFILE
+       Four-layer stacked model
+       =========================================== */
+    .sa-layers {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1vh, 0.9rem);
+      margin-top: clamp(1rem, 2.2vh, 1.8rem);
+      flex: 1;
+      justify-content: center;
+    }
+
+    .sa-layer {
+      display: grid;
+      grid-template-columns: clamp(120px, 16vw, 180px) 1fr;
+      gap: clamp(1rem, 2vw, 2rem);
+      align-items: center;
+      background: var(--white);
+      border-radius: 4px;
+      padding: clamp(0.9rem, 1.5vw, 1.4rem) clamp(1.2rem, 2vw, 1.8rem);
+      border-left: 3px solid transparent;
+      position: relative;
+    }
+    .sa-layer.l-a { border-left-color: var(--red); }
+    .sa-layer.l-b { border-left-color: #7B7BA8; }
+    .sa-layer.l-c { border-left-color: #4A8FA6; }
+    .sa-layer.l-d { border-left-color: #3A7A5C; }
+
+    .sa-layer-tag {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25em;
+    }
+
+    .sa-layer-letter {
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .sa-layer.l-b .sa-layer-letter { color: #7B7BA8; }
+    .sa-layer.l-c .sa-layer-letter { color: #4A8FA6; }
+    .sa-layer.l-d .sa-layer-letter { color: #3A7A5C; }
+
+    .sa-layer-name {
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+
+    .sa-layer-head {
+      font-size: clamp(0.82rem, 1.1vw, 0.95rem);
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.25em;
+    }
+
+    .sa-layer-desc {
+      font-size: clamp(0.68rem, 0.85vw, 0.78rem);
+      color: var(--ink-mid);
+      line-height: 1.55;
+    }
+
+    .sa-lock {
+      position: absolute;
+      right: clamp(0.8rem, 1.5vw, 1.4rem);
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: var(--small-size);
+      font-weight: 600;
+      color: var(--ink-light);
+      background: var(--offwhite);
+      padding: 0.2em 0.55em;
+      border-radius: 20px;
+    }
+
+    /* ===========================================
+       SLIDE B — VOICE TO INTELLIGENCE
+       Dark pipeline flow
+       =========================================== */
+    .sb-pipeline {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      margin-top: clamp(1.4rem, 3vh, 2.5rem);
+      width: 100%;
+    }
+
+    .sb-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .sb-icon-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-bottom: clamp(0.7rem, 1.5vh, 1.2rem);
+    }
+
+    .sb-icon {
+      width: clamp(36px, 4.5vw, 52px);
+      height: clamp(36px, 4.5vw, 52px);
+      border-radius: 50%;
+      background: var(--navy-mid);
+      border: 2px solid rgba(235, 84, 87, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+      color: var(--red);
+      font-weight: 800;
+      z-index: 1;
+    }
+    .sb-icon.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+
+    .sb-connector {
+      flex: 1;
+      height: 2px;
+      background: rgba(235, 84, 87, 0.2);
+      margin-top: calc(clamp(36px, 4.5vw, 52px) / 2);
+      align-self: flex-start;
+      position: relative;
+    }
+
+    .sb-arrow {
+      position: absolute;
+      right: -4px;
+      top: -4px;
+      width: 0;
+      height: 0;
+      border-left: 5px solid rgba(235, 84, 87, 0.3);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+
+    .sb-step:last-child .sb-connector { display: none; }
+
+    .sb-head {
+      font-size: clamp(0.78rem, 1vw, 0.9rem);
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.35em;
+      padding-right: 0.5rem;
+    }
+
+    .sb-desc {
+      font-size: clamp(0.65rem, 0.85vw, 0.76rem);
+      color: rgba(242, 240, 245, 0.45);
+      line-height: 1.6;
+      padding-right: 0.5rem;
+    }
+
+    .sb-result {
+      margin-top: clamp(1.5rem, 3vh, 2.5rem);
+      background: var(--navy-mid);
+      border-radius: 4px;
+      padding: clamp(1rem, 1.8vw, 1.6rem);
+      border-left: 3px solid var(--red);
+    }
+
+    .sb-result-label {
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(235, 84, 87, 0.7);
+      margin-bottom: 0.5em;
+    }
+
+    .sb-result-fields {
+      display: flex;
+      gap: clamp(0.8rem, 1.5vw, 1.4rem);
+      flex-wrap: wrap;
+    }
+
+    .sb-field {
+      font-size: clamp(0.68rem, 0.85vw, 0.78rem);
+      color: rgba(242, 240, 245, 0.55);
+      background: rgba(255,255,255,0.05);
+      padding: 0.25em 0.7em;
+      border-radius: 20px;
+    }
+
+    /* ===========================================
+       SLIDE C — THE PIPELINE
+       7 stages + health indicators
+       =========================================== */
+    .sc-stages {
+      display: flex;
+      gap: clamp(0.35rem, 0.6vw, 0.65rem);
+      margin-top: clamp(1.2rem, 2.5vh, 2rem);
+      width: 100%;
+    }
+
+    .sc-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.4rem, 0.8vh, 0.7rem);
+    }
+
+    .sc-stage-bar {
+      height: clamp(5px, 0.8vh, 8px);
+      border-radius: 4px;
+      background: var(--offwhite-2);
+      position: relative;
+      overflow: hidden;
+    }
+    .sc-stage-bar.filled::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--navy);
+      border-radius: 4px;
+    }
+    .sc-stage-bar.active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--red);
+      border-radius: 4px;
+    }
+
+    .sc-stage-name {
+      font-size: clamp(0.6rem, 0.75vw, 0.72rem);
+      font-weight: 600;
+      color: var(--ink-light);
+      line-height: 1.3;
+    }
+    .sc-stage.active-stage .sc-stage-name {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .sc-prospects {
+      margin-top: clamp(1.2rem, 2.5vh, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.6rem, 1.2vh, 1rem);
+    }
+
+    .sc-prospect-row {
+      display: grid;
+      grid-template-columns: clamp(100px, 16vw, 180px) 1fr clamp(60px, 8vw, 90px);
+      gap: clamp(0.5rem, 1vw, 1rem);
+      align-items: center;
+    }
+
+    .sc-prospect-name {
+      font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .sc-progress-track {
+      height: clamp(6px, 0.9vh, 9px);
+      background: var(--offwhite-2);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sc-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--navy);
+    }
+
+    .sc-health {
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      font-size: clamp(0.62rem, 0.8vw, 0.72rem);
+      font-weight: 600;
+    }
+    .sc-health-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .health-green { background: #22C55E; }
+    .health-amber { background: #F59E0B; }
+    .health-red   { background: #EF4444; }
+    .sc-health.green { color: #22C55E; }
+    .sc-health.amber { color: #F59E0B; }
+    .sc-health.red   { color: #EF4444; }
+
+    /* ===========================================
+       SLIDE D — RELATIONSHIP NETWORK
+       Dark, CSS-drawn graph
+       =========================================== */
+    .sd-layout {
+      display: grid;
+      grid-template-columns: 1fr clamp(220px, 38%, 420px);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+      margin-top: clamp(1.2rem, 2.5vh, 2rem);
+      flex: 1;
+    }
+
+    .sd-graph {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 0.85;
+      max-height: min(55vh, 380px);
+    }
+
+    .sd-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35em;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    .sd-node-circle {
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(0.6rem, 0.85vw, 0.78rem);
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .sd-node-circle.prospect {
+      width: clamp(52px, 7vw, 78px);
+      height: clamp(52px, 7vw, 78px);
+      background: var(--red);
+      font-size: clamp(0.62rem, 0.9vw, 0.82rem);
+    }
+    .sd-node-circle.team {
+      width: clamp(38px, 5vw, 56px);
+      height: clamp(38px, 5vw, 56px);
+      background: var(--navy-mid);
+      border: 2px solid rgba(242,240,245,0.15);
+      font-size: clamp(0.55rem, 0.7vw, 0.68rem);
+    }
+    .sd-node-circle.contact {
+      width: clamp(30px, 4vw, 44px);
+      height: clamp(30px, 4vw, 44px);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(242,240,245,0.12);
+      font-size: clamp(0.5rem, 0.65vw, 0.62rem);
+    }
+
+    .sd-node-label {
+      font-size: clamp(0.55rem, 0.7vw, 0.65rem);
+      color: rgba(242,240,245,0.5);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sd-node.prospect-node .sd-node-label { color: rgba(242,240,245,0.8); font-weight: 600; }
+
+    /* SVG lines are inline */
+    .sd-graph svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .sd-legend {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.7rem, 1.5vh, 1.2rem);
+    }
+
+    .sd-legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(0.7rem, 1.2vw, 1.2rem);
+    }
+
+    .sd-legend-dot {
+      width: clamp(10px, 1.4vw, 16px);
+      height: clamp(10px, 1.4vw, 16px);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 0.15em;
+    }
+
+    .sd-legend-text { }
+    .sd-legend-text strong {
+      font-size: clamp(0.78rem, 1vw, 0.92rem);
+      font-weight: 700;
+      color: var(--white);
+      display: block;
+      margin-bottom: 0.2em;
+    }
+    .sd-legend-text span {
+      font-size: clamp(0.65rem, 0.85vw, 0.76rem);
+      color: rgba(242,240,245,0.45);
+      line-height: 1.55;
+    }
+
+    /* ===========================================
+       SLIDE E — ACCOUNTABILITY ENGINE
+       Action items + email digest preview
+       =========================================== */
+    .se-grid {
+      display: grid;
+      grid-template-columns: 1fr clamp(200px, 30%, 320px);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+      margin-top: clamp(1.2rem, 2.5vh, 2rem);
+    }
+
+    .se-actions {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1vh, 0.9rem);
+    }
+
+    .se-action-head {
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.4em;
+    }
+
+    .se-action-row {
+      background: var(--white);
+      border-radius: 4px;
+      padding: clamp(0.7rem, 1.2vw, 1.1rem) clamp(0.9rem, 1.4vw, 1.3rem);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      border-left: 3px solid transparent;
+    }
+    .se-action-row.overdue { border-left-color: #EF4444; }
+    .se-action-row.due-soon { border-left-color: #F59E0B; }
+    .se-action-row.on-track { border-left-color: #22C55E; }
+
+    .se-action-text {
+      font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+      font-weight: 500;
+      color: var(--navy);
+      margin-bottom: 0.2em;
+    }
+
+    .se-action-meta {
+      font-size: clamp(0.6rem, 0.78vw, 0.72rem);
+      color: var(--ink-light);
+      display: flex;
+      gap: 0.6em;
+      align-items: center;
+    }
+
+    .se-owner-chip {
+      background: var(--offwhite);
+      border-radius: 20px;
+      padding: 0.15em 0.55em;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .se-deadline {
+      font-size: clamp(0.6rem, 0.78vw, 0.72rem);
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .se-action-row.overdue .se-deadline { color: #EF4444; }
+    .se-action-row.due-soon .se-deadline { color: #F59E0B; }
+    .se-action-row.on-track .se-deadline { color: #22C55E; }
+
+    .se-digest {
+      background: var(--navy);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .se-digest-header {
+      background: var(--navy-mid);
+      padding: clamp(0.7rem, 1.2vw, 1.1rem) clamp(0.9rem, 1.4vw, 1.3rem);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .se-digest-subject {
+      font-size: clamp(0.7rem, 0.9vw, 0.82rem);
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.2em;
+    }
+
+    .se-digest-from {
+      font-size: clamp(0.58rem, 0.72vw, 0.66rem);
+      color: rgba(242,240,245,0.35);
+    }
+
+    .se-digest-body {
+      padding: clamp(0.7rem, 1.2vw, 1.1rem) clamp(0.9rem, 1.4vw, 1.3rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1vh, 0.8rem);
+    }
+
+    .se-digest-item {
+      display: flex;
+      gap: 0.5em;
+      align-items: flex-start;
+    }
+
+    .se-digest-bullet {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+      margin-top: 0.45em;
+    }
+
+    .se-digest-line {
+      font-size: clamp(0.62rem, 0.78vw, 0.72rem);
+      color: rgba(242,240,245,0.5);
+      line-height: 1.5;
+    }
+    .se-digest-line strong { color: rgba(242,240,245,0.8); font-weight: 600; }
+
+    .se-digest-footer {
+      padding: clamp(0.5rem, 0.8vw, 0.8rem) clamp(0.9rem, 1.4vw, 1.3rem);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: clamp(0.55rem, 0.68vw, 0.62rem);
+      color: rgba(242,240,245,0.2);
+    }
+
+    /* ===========================================
+       KEYBOARD HINT
+       =========================================== */
+    .keyboard-hint {
+      position: fixed;
+      bottom: clamp(0.75rem, 2vw, 1.5rem);
+      right: clamp(1.5rem, 4vw, 4rem);
+      font-family: var(--font);
+      font-size: var(--small-size);
+      color: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      z-index: 999;
+      transition: color 0.4s;
+      pointer-events: none;
+    }
+    .keyboard-hint.on-light { color: rgba(28,28,51,0.2); }
+    .key {
+      display: inline-block;
+      padding: 0.1em 0.35em;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Navigation dots -->
+  <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+  <!-- Slide counter -->
+  <div class="slide-counter" id="slideCounter">01 / 09</div>
+
+  <!-- Keyboard hint -->
+  <div class="keyboard-hint" id="keyboardHint">
+    <span class="key">↑</span><span class="key">↓</span> to navigate
+  </div>
+
+  <!-- ======================================================
+       SLIDE 1 — TITLE
+       ====================================================== -->
+  <section class="slide s-title" data-theme="dark">
+    <div class="title-inner">
+      <p class="title-gp-mark reveal d1">Global Philanthropic</p>
+      <h1 class="title-platform reveal d2">
+        Momen<span>.</span><br>tum<span>.</span>
+      </h1>
+      <p class="title-tagline reveal d3">
+        Transformational gifts don't happen by accident.<br>
+        They require relentless, coordinated momentum.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 2 — THE PROBLEM
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner">
+      <p class="slide-label reveal d1">The Problem</p>
+      <h2 class="slide-heading reveal d2">The gift that almost happened.</h2>
+
+      <div class="s2-grid">
+        <div>
+          <p class="slide-body reveal d3">
+            Imagine your organisation needs to raise £15 million — not from thousands of small donors, but from one or two extraordinary individuals who believe deeply in your cause.
+          </p>
+          <p class="slide-body reveal d4" style="margin-top: 1em;">
+            These conversations take years. They require patience, perfect timing, and a team that moves as one. But there is an uncomfortable truth that no one talks about openly:
+          </p>
+        </div>
+
+        <div class="s2-callout reveal d5">
+          <p class="s2-callout-text">
+            Most transformational gifts stall — not because the donor said no, but because the team lost momentum.
+          </p>
+          <p class="s2-callout-sub">
+            Months of relationship-building, lost in a missed follow-up.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 3 — THREE REASONS
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner">
+      <p class="slide-label reveal d1">The Problem</p>
+      <h2 class="slide-heading reveal d2">Three reasons momentum breaks.</h2>
+
+      <div class="s3-items">
+        <div class="s3-item reveal d3">
+          <span class="s3-num">01</span>
+          <div>
+            <p class="s3-head">Notes disappear after meetings.</p>
+            <p class="s3-body">A board member has lunch with a key donor. By the time the next team meeting happens two weeks later, the details are gone — the tone of the conversation, the opening they spotted, the signal of real interest.</p>
+          </div>
+        </div>
+        <div class="s3-item reveal d4">
+          <span class="s3-num">02</span>
+          <div>
+            <p class="s3-head">The team isn't on the same page.</p>
+            <p class="s3-body">The CEO, the fundraising director, the consultant, and the board chair are all working on this — but no one has a clear, live picture of where each conversation stands.</p>
+          </div>
+        </div>
+        <div class="s3-item reveal d5">
+          <span class="s3-num">03</span>
+          <div>
+            <p class="s3-head">Day-to-day work crowds out long-term strategy.</p>
+            <p class="s3-body">These once-in-a-generation conversations drift to the back burner while the team firefights smaller priorities. Weeks pass. Momentum fades. The opportunity quietly slips away.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 4 — THE GAP
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner">
+      <p class="slide-label reveal d1">The Gap</p>
+      <h2 class="slide-heading reveal d2">No tool was built for this.</h2>
+
+      <div class="s4-grid">
+        <div class="reveal d3">
+          <p class="slide-body">
+            Every fundraising software in the market was designed for volume — tracking hundreds of donors, processing thousands of transactions.
+          </p>
+          <p class="slide-body" style="margin-top: 1em;">
+            None of them were built for the quiet, complex, deeply human work of nurturing three to five exceptional relationships over one to two years.
+          </p>
+          <p class="slide-body" style="margin-top: 1em; font-weight: 600; color: var(--navy);">
+            That is the gap Momentum fills.
+          </p>
+        </div>
+
+        <div class="s4-comparison reveal d4">
+          <div class="s4-row">
+            <p class="s4-row-label">What exists today</p>
+            <p class="s4-row-text">Donor databases built for volume fundraising — hundreds of contacts, bulk communications.</p>
+          </div>
+          <div class="s4-row">
+            <p class="s4-row-label">What teams use instead</p>
+            <p class="s4-row-text">Email threads, Word documents, informal calls — scattered, lossy, impossible to coordinate.</p>
+          </div>
+          <div class="s4-row highlight">
+            <p class="s4-row-label">What's missing</p>
+            <p class="s4-row-text">A single, shared intelligence platform built for three to five high-stakes relationships.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 5 — SOLUTION
+       ====================================================== -->
+  <section class="slide s-dark" data-theme="dark">
+    <div class="dark-inner">
+      <p class="dark-label reveal d1">The Solution</p>
+      <h2 class="dark-heading reveal d2">Introducing Momentum.</h2>
+      <p class="dark-body reveal d3">
+        A dedicated platform that keeps every stakeholder aligned, every conversation captured, and every opportunity moving forward — no matter how long the journey takes.
+      </p>
+
+      <div class="s5-pillars">
+        <div class="s5-pillar reveal d4">
+          <p class="s5-pillar-word">Capture.</p>
+          <p class="s5-pillar-desc">Every conversation, note, and signal recorded the moment it happens — not two weeks later in a meeting.</p>
+        </div>
+        <div class="s5-pillar reveal d5">
+          <p class="s5-pillar-word">Align.</p>
+          <p class="s5-pillar-desc">One shared view for the whole team: consultant, CEO, board chair, and development director.</p>
+        </div>
+        <div class="s5-pillar reveal d6">
+          <p class="s5-pillar-word">Advance.</p>
+          <p class="s5-pillar-desc">Clear next steps, owners, and deadlines so no gift ever loses its momentum again.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 6 — HOW IT WORKS
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner">
+      <p class="slide-label reveal d1">How It Works</p>
+      <h2 class="slide-heading reveal d2">From conversation to coordinated action.</h2>
+
+      <div class="s6-steps reveal d3">
+        <div class="s6-step">
+          <div class="s6-num-wrap">
+            <div class="s6-num">1</div>
+            <div class="s6-line"></div>
+          </div>
+          <p class="s6-head">A meeting happens</p>
+          <p class="s6-desc">The board chair has coffee with a key prospect. Right after, they open Momentum and record a quick voice note on their phone — no forms, no typing required.</p>
+        </div>
+
+        <div class="s6-step">
+          <div class="s6-num-wrap">
+            <div class="s6-num">2</div>
+            <div class="s6-line"></div>
+          </div>
+          <p class="s6-head">AI extracts the intelligence</p>
+          <p class="s6-desc">Momentum transcribes the recording and surfaces key information: what was discussed, the prospect's sentiment, and suggested next steps.</p>
+        </div>
+
+        <div class="s6-step">
+          <div class="s6-num-wrap">
+            <div class="s6-num">3</div>
+            <div class="s6-line"></div>
+          </div>
+          <p class="s6-head">The consultant reviews</p>
+          <p class="s6-desc">The GP consultant reviews the AI summary, refines it if needed, and publishes it to the prospect's profile. Takes two minutes.</p>
+        </div>
+
+        <div class="s6-step">
+          <div class="s6-num-wrap">
+            <div class="s6-num">4</div>
+            <div class="s6-line"></div>
+          </div>
+          <p class="s6-head">Everyone is briefed</p>
+          <p class="s6-desc">The CEO opens Momentum that evening. The development director sees the update. Everyone knows what happened and what comes next.</p>
+        </div>
+
+        <div class="s6-step">
+          <div class="s6-num-wrap">
+            <div class="s6-num">5</div>
+            <div class="s6-line"></div>
+          </div>
+          <p class="s6-head">No one falls behind</p>
+          <p class="s6-desc">A weekly digest emails every stakeholder a clear summary — so even the busiest board member stays fully in the loop.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 7 — PLATFORM FEATURES
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner" style="height: 100%;">
+      <p class="slide-label reveal d1">The Platform</p>
+      <h2 class="slide-heading reveal d2">Everything the team needs. Nothing they don't.</h2>
+
+      <div class="s7-grid">
+        <div class="s7-card reveal d3">
+          <div class="s7-dot"></div>
+          <p class="s7-card-head">Prospect Profiles</p>
+          <p class="s7-card-body">A living, structured profile for each prospect — research, relationship history, strategy, and every conversation, all in one place.</p>
+        </div>
+        <div class="s7-card reveal d3">
+          <div class="s7-dot"></div>
+          <p class="s7-card-head">Pipeline Tracker</p>
+          <p class="s7-card-body">A visual overview of where each prospect sits — from first introduction to gift confirmed — so the team always knows the stage.</p>
+        </div>
+        <div class="s7-card reveal d4">
+          <div class="s7-dot"></div>
+          <p class="s7-card-head">Voice-to-Intelligence</p>
+          <p class="s7-card-body">Record a voice note after any meeting. Momentum transcribes, summarises, and surfaces the most important information automatically.</p>
+        </div>
+        <div class="s7-card reveal d4">
+          <div class="s7-dot"></div>
+          <p class="s7-card-head">Relationship Map</p>
+          <p class="s7-card-body">See how your network connects to each prospect — shared contacts, board links, mutual interests — to unlock warm introductions.</p>
+        </div>
+        <div class="s7-card reveal d5">
+          <div class="s7-dot"></div>
+          <p class="s7-card-head">Weekly Briefing Email</p>
+          <p class="s7-card-body">Every stakeholder receives a personalised digest each week: what happened, what's coming, and what needs their attention.</p>
+        </div>
+        <div class="s7-card reveal d5">
+          <div class="s7-dot"></div>
+          <p class="s7-card-head">News Monitoring</p>
+          <p class="s7-card-body">Momentum watches for news about each prospect automatically, alerting the team when there's a timely reason to reach out.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE A — INSIDE A PROSPECT PROFILE
+       Four-layer data model, plain language
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner" style="height:100%;">
+      <p class="slide-label reveal d1">The Platform — Prospect Profiles</p>
+      <h2 class="slide-heading reveal d2">Every prospect. Every detail. In one place.</h2>
+
+      <div class="sa-layers">
+        <div class="sa-layer l-a reveal d3">
+          <div class="sa-layer-tag">
+            <span class="sa-layer-letter">A</span>
+            <span class="sa-layer-name">Research</span>
+          </div>
+          <div>
+            <p class="sa-layer-head">Who they are — the facts</p>
+            <p class="sa-layer-desc">Background, wealth, career, interests, philanthropy history, family, and known associates. Built from publicly available sources and uploaded research documents. Structured automatically by AI so the team isn't doing the filing.</p>
+          </div>
+        </div>
+
+        <div class="sa-layer l-b reveal d4">
+          <div class="sa-layer-tag">
+            <span class="sa-layer-letter">B</span>
+            <span class="sa-layer-name">GP Strategy</span>
+          </div>
+          <div>
+            <p class="sa-layer-head">What GP thinks — the confidential layer</p>
+            <p class="sa-layer-desc">The ask amount, confidence level, strategic approach, and alignment to the client's cause. Visible only to GP consultants. This is where the real strategic thinking lives.</p>
+          </div>
+          <span class="sa-lock">GP only</span>
+        </div>
+
+        <div class="sa-layer l-c reveal d5">
+          <div class="sa-layer-tag">
+            <span class="sa-layer-letter">C</span>
+            <span class="sa-layer-name">Cultivation</span>
+          </div>
+          <div>
+            <p class="sa-layer-head">The living strategy document</p>
+            <p class="sa-layer-desc">The North Star goal, recommended approach, narrative messaging, and the evolving action plan. This is the document the whole team works from — updated continuously as the relationship develops.</p>
+          </div>
+        </div>
+
+        <div class="sa-layer l-d reveal d6">
+          <div class="sa-layer-tag">
+            <span class="sa-layer-letter">D</span>
+            <span class="sa-layer-name">Activity Log</span>
+          </div>
+          <div>
+            <p class="sa-layer-head">Everything that has happened — in order</p>
+            <p class="sa-layer-desc">Every meeting, call, voice note, file upload, and update — timestamped and attributed. New entries are highlighted so the team immediately sees what changed since they last looked.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE B — VOICE TO INTELLIGENCE
+       Dark, pipeline flow diagram
+       ====================================================== -->
+  <section class="slide s-dark" data-theme="dark">
+    <div class="dark-inner">
+      <p class="dark-label reveal d1">The Platform — Voice to Intelligence</p>
+      <h2 class="dark-heading reveal d2">A voice note becomes a structured update in minutes.</h2>
+
+      <div class="sb-pipeline reveal d3">
+        <div class="sb-step">
+          <div class="sb-icon-row">
+            <div class="sb-icon active">&#9654;</div>
+            <div class="sb-connector"><div class="sb-arrow"></div></div>
+          </div>
+          <p class="sb-head">Record</p>
+          <p class="sb-desc">Board member or CEO records a voice note on their phone right after a meeting. No app to learn — it works in the browser.</p>
+        </div>
+
+        <div class="sb-step">
+          <div class="sb-icon-row">
+            <div class="sb-icon">T</div>
+            <div class="sb-connector"><div class="sb-arrow"></div></div>
+          </div>
+          <p class="sb-head">Transcribe</p>
+          <p class="sb-desc">The recording is transcribed automatically using AI — word for word, with speaker context preserved.</p>
+        </div>
+
+        <div class="sb-step">
+          <div class="sb-icon-row">
+            <div class="sb-icon">&#9670;</div>
+            <div class="sb-connector"><div class="sb-arrow"></div></div>
+          </div>
+          <p class="sb-head">Extract</p>
+          <p class="sb-desc">AI reads the transcript and pulls out what matters: topics discussed, the prospect's tone, any signals of interest, and suggested next steps.</p>
+        </div>
+
+        <div class="sb-step">
+          <div class="sb-icon-row">
+            <div class="sb-icon">&#10003;</div>
+            <div class="sb-connector"><div class="sb-arrow"></div></div>
+          </div>
+          <p class="sb-head">Review</p>
+          <p class="sb-desc">The GP consultant reviews the AI summary. They refine, add context, and approve — it takes two minutes, not twenty.</p>
+        </div>
+
+        <div class="sb-step">
+          <div class="sb-icon-row">
+            <div class="sb-icon active">&#9733;</div>
+            <div class="sb-connector"></div>
+          </div>
+          <p class="sb-head">Published</p>
+          <p class="sb-desc">The update appears on the prospect's profile, highlighted as NEW. Every team member sees it the moment they open Momentum.</p>
+        </div>
+      </div>
+
+      <div class="sb-result reveal d4">
+        <p class="sb-result-label">What gets captured automatically from every conversation</p>
+        <div class="sb-result-fields">
+          <span class="sb-field">Prospect sentiment</span>
+          <span class="sb-field">Topics discussed</span>
+          <span class="sb-field">Interest signals</span>
+          <span class="sb-field">Objections raised</span>
+          <span class="sb-field">Next step suggestions</span>
+          <span class="sb-field">Action item owner</span>
+          <span class="sb-field">Follow-up deadline</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE C — THE PIPELINE
+       Seven stages + prospect health indicators
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner">
+      <p class="slide-label reveal d1">The Platform — Pipeline</p>
+      <h2 class="slide-heading reveal d2">Always know exactly where each prospect stands.</h2>
+
+      <div class="sc-stages reveal d3">
+        <div class="sc-stage">
+          <div class="sc-stage-bar filled"></div>
+          <p class="sc-stage-name">Initial Outreach</p>
+        </div>
+        <div class="sc-stage">
+          <div class="sc-stage-bar filled"></div>
+          <p class="sc-stage-name">Strategic Meeting</p>
+        </div>
+        <div class="sc-stage">
+          <div class="sc-stage-bar filled"></div>
+          <p class="sc-stage-name">Ambiguity</p>
+        </div>
+        <div class="sc-stage active-stage">
+          <div class="sc-stage-bar active"></div>
+          <p class="sc-stage-name">Active Interest &#8592; you are here</p>
+        </div>
+        <div class="sc-stage">
+          <div class="sc-stage-bar"></div>
+          <p class="sc-stage-name">Considering</p>
+        </div>
+        <div class="sc-stage">
+          <div class="sc-stage-bar"></div>
+          <p class="sc-stage-name">Clear Signal</p>
+        </div>
+        <div class="sc-stage">
+          <div class="sc-stage-bar"></div>
+          <p class="sc-stage-name">Converted</p>
+        </div>
+      </div>
+
+      <div class="sc-prospects reveal d4" style="margin-top: clamp(1.4rem, 3vh, 2.5rem);">
+        <p class="se-action-head">Live example — RIBA House of Architecture campaign</p>
+        <div class="sc-prospect-row">
+          <p class="sc-prospect-name">Sir Norman Foster</p>
+          <div class="sc-progress-track">
+            <div class="sc-progress-fill" style="width:57%; background: var(--navy);"></div>
+          </div>
+          <div class="sc-health green"><div class="sc-health-dot health-green"></div>Active</div>
+        </div>
+        <div class="sc-prospect-row">
+          <p class="sc-prospect-name">David Letchumanan</p>
+          <div class="sc-progress-track">
+            <div class="sc-progress-fill" style="width:43%; background: var(--navy);"></div>
+          </div>
+          <div class="sc-health amber"><div class="sc-health-dot health-amber"></div>14 days idle</div>
+        </div>
+        <div class="sc-prospect-row">
+          <p class="sc-prospect-name">Lodha Group</p>
+          <div class="sc-progress-track">
+            <div class="sc-progress-fill" style="width:28%; background: var(--navy);"></div>
+          </div>
+          <div class="sc-health red"><div class="sc-health-dot health-red"></div>Stalled — act now</div>
+        </div>
+      </div>
+
+      <p class="slide-body reveal d5" style="margin-top: clamp(0.8rem, 1.8vh, 1.4rem); font-size: var(--small-size); color: var(--ink-light);">
+        Health status is calculated automatically. GP configures the day thresholds — green means momentum is active, amber is a gentle alert, red means this prospect needs immediate attention.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE D — RELATIONSHIP NETWORK
+       Dark, CSS network graph + explanation
+       ====================================================== -->
+  <section class="slide s-dark" data-theme="dark">
+    <div class="dark-inner" style="height:100%;">
+      <p class="dark-label reveal d1">The Platform — Relationship Network</p>
+      <h2 class="dark-heading reveal d2">See the warm path to every prospect.</h2>
+
+      <div class="sd-layout reveal d3">
+        <!-- CSS network graph -->
+        <div class="sd-graph">
+          <svg viewBox="0 0 400 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Lines from prospect to team -->
+            <line x1="200" y1="170" x2="80"  y2="80"  stroke="rgba(235,84,87,0.35)" stroke-width="1.5"/>
+            <line x1="200" y1="170" x2="320" y2="80"  stroke="rgba(235,84,87,0.25)" stroke-width="1.5"/>
+            <line x1="200" y1="170" x2="60"  y2="270" stroke="rgba(235,84,87,0.2)"  stroke-width="1.5"/>
+            <line x1="200" y1="170" x2="340" y2="260" stroke="rgba(235,84,87,0.2)"  stroke-width="1.5"/>
+            <!-- Lines from board member to shared contacts -->
+            <line x1="80"  y1="80"  x2="160" y2="30"  stroke="rgba(242,240,245,0.12)" stroke-width="1"/>
+            <line x1="80"  y1="80"  x2="30"  y2="170" stroke="rgba(242,240,245,0.12)" stroke-width="1"/>
+            <!-- Lines from CEO to contacts -->
+            <line x1="320" y1="80"  x2="370" y2="160" stroke="rgba(242,240,245,0.1)"  stroke-width="1"/>
+            <line x1="320" y1="80"  x2="260" y2="20"  stroke="rgba(242,240,245,0.1)"  stroke-width="1"/>
+          </svg>
+
+          <!-- Prospect — centre -->
+          <div class="sd-node prospect-node" style="left:50%; top:50%;">
+            <div class="sd-node-circle prospect">NF</div>
+            <span class="sd-node-label">Sir Norman Foster</span>
+          </div>
+          <!-- Board chair -->
+          <div class="sd-node" style="left:20%; top:24%;">
+            <div class="sd-node-circle team">SC</div>
+            <span class="sd-node-label">Simon (Board)</span>
+          </div>
+          <!-- CEO -->
+          <div class="sd-node" style="left:80%; top:24%;">
+            <div class="sd-node-circle team">VB</div>
+            <span class="sd-node-label">Valerie (CEO)</span>
+          </div>
+          <!-- Dev Dir -->
+          <div class="sd-node" style="left:15%; top:79%;">
+            <div class="sd-node-circle team">ST</div>
+            <span class="sd-node-label">Stephanie (Dev)</span>
+          </div>
+          <!-- GP Consultant -->
+          <div class="sd-node" style="left:85%; top:77%;">
+            <div class="sd-node-circle team">GP</div>
+            <span class="sd-node-label">GP Consultant</span>
+          </div>
+          <!-- Shared contacts -->
+          <div class="sd-node" style="left:40%; top:9%;">
+            <div class="sd-node-circle contact">PF</div>
+            <span class="sd-node-label">Paul Finch</span>
+          </div>
+          <div class="sd-node" style="left:7%;  top:50%;">
+            <div class="sd-node-circle contact">RG</div>
+            <span class="sd-node-label">RIBA Fellow</span>
+          </div>
+          <div class="sd-node" style="left:93%; top:47%;">
+            <div class="sd-node-circle contact">BL</div>
+            <span class="sd-node-label">Bloomberg</span>
+          </div>
+          <div class="sd-node" style="left:65%; top:6%;">
+            <div class="sd-node-circle contact">RA</div>
+            <span class="sd-node-label">R. Academy</span>
+          </div>
+        </div>
+
+        <!-- Explanation -->
+        <div class="sd-legend">
+          <p style="font-size: var(--body-size); color: rgba(242,240,245,0.55); line-height: 1.65; margin-bottom: clamp(0.6rem,1.2vh,1rem);">
+            Momentum maps every connection between the team and the prospect — who knows whom, through which organisations, and where the warmest path lies.
+          </p>
+          <div class="sd-legend-item">
+            <div class="sd-legend-dot" style="background: var(--red);"></div>
+            <div class="sd-legend-text">
+              <strong>The Prospect</strong>
+              <span>At the centre. Everything orbits around building this one relationship.</span>
+            </div>
+          </div>
+          <div class="sd-legend-item">
+            <div class="sd-legend-dot" style="background: var(--navy-mid); border: 1.5px solid rgba(242,240,245,0.2);"></div>
+            <div class="sd-legend-text">
+              <strong>Your Team</strong>
+              <span>Board members, CEO, development director, GP consultants — all mapped in.</span>
+            </div>
+          </div>
+          <div class="sd-legend-item">
+            <div class="sd-legend-dot" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(242,240,245,0.15);"></div>
+            <div class="sd-legend-text">
+              <strong>Shared Connections</strong>
+              <span>Mutual contacts, boards, fellowships, and institutions — the hidden bridges to a warm introduction.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE E — ACCOUNTABILITY ENGINE
+       Action items + weekly digest preview
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner">
+      <p class="slide-label reveal d1">The Platform — Accountability Engine</p>
+      <h2 class="slide-heading reveal d2">Nothing falls through the cracks.</h2>
+
+      <div class="se-grid">
+        <div>
+          <p class="se-action-head reveal d2">Open actions — RIBA prospects this week</p>
+          <div class="se-actions">
+            <div class="se-action-row overdue reveal d3">
+              <div>
+                <p class="se-action-text">Send Sir Norman the House of Architecture brief</p>
+                <div class="se-action-meta">
+                  <span class="se-owner-chip">Valerie</span>
+                  <span>Sir Norman Foster</span>
+                </div>
+              </div>
+              <div class="se-deadline">2 days overdue</div>
+            </div>
+            <div class="se-action-row due-soon reveal d4">
+              <div>
+                <p class="se-action-text">Arrange lunch with Simon and David — confirm venue</p>
+                <div class="se-action-meta">
+                  <span class="se-owner-chip">Stephanie</span>
+                  <span>David Letchumanan</span>
+                </div>
+              </div>
+              <div class="se-deadline">Due Friday</div>
+            </div>
+            <div class="se-action-row on-track reveal d5">
+              <div>
+                <p class="se-action-text">Review Lodha Group annual report before next call</p>
+                <div class="se-action-meta">
+                  <span class="se-owner-chip">GP — Srishti</span>
+                  <span>Lodha Group</span>
+                </div>
+              </div>
+              <div class="se-deadline">Due in 8 days</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sd-legend reveal d4" style="gap: clamp(0.4rem,0.8vh,0.7rem);">
+          <div class="se-digest">
+            <div class="se-digest-header">
+              <p class="se-digest-subject">&#128337; Your Momentum digest — this week</p>
+              <p class="se-digest-from">momentum@globalphilanthropic.com</p>
+            </div>
+            <div class="se-digest-body">
+              <div class="se-digest-item">
+                <div class="se-digest-bullet"></div>
+                <p class="se-digest-line"><strong>Sir Norman:</strong> Simon had coffee on Tuesday — strong signal of interest in naming rights. Next step owned by Valerie.</p>
+              </div>
+              <div class="se-digest-item">
+                <div class="se-digest-bullet"></div>
+                <p class="se-digest-line"><strong>David:</strong> No contact in 14 days. Stephanie to arrange next touchpoint this week.</p>
+              </div>
+              <div class="se-digest-item">
+                <div class="se-digest-bullet"></div>
+                <p class="se-digest-line"><strong>Lodha Group:</strong> In the news — announced £200M urban development fund. <em>Good time to reach out.</em></p>
+              </div>
+            </div>
+            <div class="se-digest-footer">Sent every Monday at 8am · Momentum by Global Philanthropic</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 8 — WHO IT'S FOR
+       ====================================================== -->
+  <section class="slide s-light" data-theme="light">
+    <div class="light-inner" style="height: 100%;">
+      <p class="slide-label reveal d1">Who It's For</p>
+      <h2 class="slide-heading reveal d2">Built for the whole team.</h2>
+
+      <div class="s8-cards">
+        <div class="s8-card reveal d3">
+          <p class="s8-role">Board Member</p>
+          <p class="s8-tagline">The connector.</p>
+          <p class="s8-desc">Has the relationships. Needs a simple way to log what happened after a meeting — without any extra admin or complex systems.</p>
+          <div class="s8-divider"></div>
+          <p class="s8-how-label">How they use it</p>
+          <p class="s8-how">Records a voice note right after the meeting. That's it.</p>
+        </div>
+        <div class="s8-card reveal d4">
+          <p class="s8-role">CEO / Director</p>
+          <p class="s8-tagline">The decision-maker.</p>
+          <p class="s8-desc">Needs to stay informed on the most important conversations — without sitting in every meeting or chasing updates.</p>
+          <div class="s8-divider"></div>
+          <p class="s8-how-label">How they use it</p>
+          <p class="s8-how">Opens the weekly briefing. Reads the highlight reel.</p>
+        </div>
+        <div class="s8-card reveal d5">
+          <p class="s8-role">Development Director</p>
+          <p class="s8-tagline">The coordinator.</p>
+          <p class="s8-desc">Owns the day-to-day relationship strategy. Needs a clear view of what's happened, what's next, and who owns each action.</p>
+          <div class="s8-divider"></div>
+          <p class="s8-how-label">How they use it</p>
+          <p class="s8-how">Lives in the platform. Updates progress. Assigns actions.</p>
+        </div>
+        <div class="s8-card reveal d6">
+          <p class="s8-role">GP Consultant</p>
+          <p class="s8-tagline">The strategist.</p>
+          <p class="s8-desc">Guides the client team. Needs to see everything in one place to advise on the right move and keep the whole effort on track.</p>
+          <div class="s8-divider"></div>
+          <p class="s8-how-label">How they use it</p>
+          <p class="s8-how">Reviews AI summaries. Shapes strategy. Keeps everyone aligned.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       SLIDE 9 — CLOSING
+       ====================================================== -->
+  <section class="slide s-dark" data-theme="dark">
+    <div class="s9-inner">
+      <div class="s9-big reveal-fade d1">M</div>
+      <h2 class="s9-statement reveal d2">
+        The gift is possible.<br>
+        <em>Momentum</em> makes<br>it happen.
+      </h2>
+      <p class="s9-sub reveal d3">
+        Momentum is currently in development by Global Philanthropic.<br>
+        Pilot launch: Q3 2026.
+      </p>
+      <p class="s9-gp reveal d4">Global Philanthropic</p>
+    </div>
+  </section>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides       = Array.from(document.querySelectorAll('.slide'));
+        this.progressBar  = document.getElementById('progressBar');
+        this.navDots      = document.getElementById('navDots');
+        this.counter      = document.getElementById('slideCounter');
+        this.kbHint       = document.getElementById('keyboardHint');
+        this.total        = this.slides.length;
+        this.current      = 0;
+        this.isScrolling  = false;
+        this.touchStartY  = 0;
+
+        this.setupNavDots();
+        this.setupIntersectionObserver();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.updateUI(0);
+      }
+
+      /* --- Navigation dots --- */
+      setupNavDots() {
+        this.navDots.innerHTML = '';
+        this.slides.forEach((_, i) => {
+          const btn = document.createElement('button');
+          btn.className   = 'nav-dot';
+          btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          btn.addEventListener('click', () => this.goTo(i));
+          this.navDots.appendChild(btn);
+        });
+      }
+
+      /* --- Intersection observer triggers .visible for animations --- */
+      setupIntersectionObserver() {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              const idx = this.slides.indexOf(entry.target);
+              if (idx !== -1) {
+                this.current = idx;
+                this.updateUI(idx);
+              }
+            }
+          });
+        }, { threshold: 0.5 });
+
+        this.slides.forEach(slide => observer.observe(slide));
+      }
+
+      /* --- Keyboard navigation --- */
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+          switch (e.key) {
+            case 'ArrowDown': case 'ArrowRight': case ' ':
+              e.preventDefault();
+              this.next();
+              break;
+            case 'ArrowUp': case 'ArrowLeft':
+              e.preventDefault();
+              this.prev();
+              break;
+            case 'PageDown': this.next(); break;
+            case 'PageUp':   this.prev(); break;
+            case 'Home':     this.goTo(0); break;
+            case 'End':      this.goTo(this.total - 1); break;
+          }
+        });
+      }
+
+      /* --- Touch/swipe navigation --- */
+      setupTouchNav() {
+        document.addEventListener('touchstart', e => {
+          this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+          const delta = this.touchStartY - e.changedTouches[0].clientY;
+          if (Math.abs(delta) > 40) {
+            delta > 0 ? this.next() : this.prev();
+          }
+        }, { passive: true });
+      }
+
+      /* --- Mouse wheel navigation (throttled) --- */
+      setupWheelNav() {
+        document.addEventListener('wheel', (e) => {
+          if (this.isScrolling) return;
+          this.isScrolling = true;
+          e.deltaY > 0 ? this.next() : this.prev();
+          setTimeout(() => { this.isScrolling = false; }, 900);
+        }, { passive: true });
+      }
+
+      /* --- Go to specific slide --- */
+      goTo(idx) {
+        if (idx < 0 || idx >= this.total) return;
+        this.slides[idx].scrollIntoView({ behavior: 'smooth' });
+      }
+
+      next() { this.goTo(this.current + 1); }
+      prev() { this.goTo(this.current - 1); }
+
+      /* --- Update all UI elements --- */
+      updateUI(idx) {
+        /* Progress bar */
+        const pct = this.total > 1 ? (idx / (this.total - 1)) * 100 : 100;
+        this.progressBar.style.width = pct + '%';
+
+        /* Nav dots */
+        const dots = this.navDots.querySelectorAll('.nav-dot');
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+        /* Slide counter */
+        const pad = n => String(n).padStart(2, '0');
+        this.counter.textContent = `${pad(idx + 1)} / ${pad(this.total)}`;
+
+        /* Theme-aware dot/counter colour */
+        const theme = this.slides[idx]?.dataset.theme || 'dark';
+        const isLight = theme === 'light';
+        this.navDots.classList.toggle('on-light', isLight);
+        this.counter.classList.toggle('on-light', isLight);
+        this.kbHint.classList.toggle('on-light', isLight);
+      }
+    }
+
+    new SlidePresentation();
+  </script>
+</body>
+</html>
